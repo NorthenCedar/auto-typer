@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>打字台 · 模拟录入</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 四边四角原生缩放热区 -->
+  <div class="resize-edge edge-n" data-edge="n"></div>
+  <div class="resize-edge edge-s" data-edge="s"></div>
+  <div class="resize-edge edge-w" data-edge="w"></div>
+  <div class="resize-edge edge-e" data-edge="e"></div>
+  <div class="resize-edge edge-nw" data-edge="nw"></div>
+  <div class="resize-edge edge-ne" data-edge="ne"></div>
+  <div class="resize-edge edge-sw" data-edge="sw"></div>
+  <div class="resize-edge edge-se" data-edge="se"></div>
+
+  <div class="app">
+    <!-- 左侧深色亚克力侧栏 -->
+    <aside class="rail">
+      <div class="rail-chrome" data-drag-region>
+        <div class="traffic">
+          <button class="light red" id="btnClose" title="关闭" aria-label="关闭"></button>
+          <button class="light yellow" id="btnMin" title="最小化" aria-label="最小化"></button>
+          <button class="light green" id="btnMax" title="最大化 / 还原" aria-label="最大化或还原"></button>
+        </div>
+        <span class="mode-badge">unicode</span>
+      </div>
+
+      <div class="brand" data-drag-region>
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <rect x="2.5" y="5" width="19" height="14" rx="3" />
+            <path d="M6.5 9.5h.01M10 9.5h.01M13.5 9.5h.01M17 9.5h.01M6.5 13h.01M17 13h.01M9.5 15.5h5" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>打字台</strong>
+          <span class="brand-sub">auto-typer · desk</span>
+        </div>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-label">节奏预设</div>
+        <nav class="preset-list" id="presetList">
+          <button class="preset-item" data-preset="natural" aria-pressed="true">
+            <span class="preset-left">
+              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              <span>自然打字</span>
+            </span>
+            <span class="preset-meta">28ms</span>
+          </button>
+          <button class="preset-item" data-preset="fast" aria-pressed="false">
+            <span class="preset-left">
+              <svg viewBox="0 0 24 24"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8Z"/></svg>
+              <span>极速录入</span>
+            </span>
+            <span class="preset-meta">8ms</span>
+          </button>
+          <button class="preset-item" data-preset="human" aria-pressed="false">
+            <span class="preset-left">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>拟真思考</span>
+            </span>
+            <span class="preset-meta">55ms</span>
+          </button>
+          <button class="preset-item" data-preset="custom" aria-pressed="false">
+            <span class="preset-left">
+              <svg viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+              <span>自定义参数</span>
+            </span>
+            <span class="preset-meta" id="customMeta">28ms</span>
+          </button>
+        </nav>
+
+        <div class="rail-label" style="margin-top: 22px;">工作方式</div>
+        <div class="rail-tips">
+          <div class="tip-row"><span class="tip-dot"></span>原生 SendInput，不走剪贴板</div>
+          <div class="tip-row"><span class="tip-dot"></span>不受网页禁粘贴与输入法影响</div>
+          <div class="tip-row"><span class="tip-dot"></span>按 <kbd>Esc</kbd> 急停，可从断点继续</div>
+        </div>
+      </div>
+
+      <footer class="rail-footer">
+        <div class="live-status">
+          <span class="status-dot" id="railDot"></span>
+          <span class="live-label" id="railStatus">就绪</span>
+        </div>
+        <div class="rail-foot-sub" id="railFootSub">待机中 · 0 字</div>
+      </footer>
+    </aside>
+
+    <!-- 右侧暖浅灰亚克力工作区 -->
+    <main class="workspace">
+      <header class="top" data-drag-region>
+        <div class="top-title">
+          <h1>模拟打字</h1>
+          <span class="top-sub">SendInput → 当前焦点输入框</span>
+        </div>
+        <div class="top-actions">
+          <button class="button" id="btnTopmost" aria-pressed="false" title="保持窗口始终在最前面">
+            <svg viewBox="0 0 24 24"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>
+            <span>置顶</span>
+          </button>
+          <button class="button" id="btnPaste" title="从剪贴板读取文本">
+            <svg viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            <span>剪贴板导入</span>
+          </button>
+          <button class="button" id="btnClear" title="清空文本">
+            <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+            <span>清空</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 主编辑卡片 -->
+      <section class="card editor-card">
+        <div class="card-head">
+          <span class="card-title">待录入正文</span>
+          <div class="stats-pills">
+            <span class="pill" id="statTotal">0 字</span>
+            <span class="pill" id="statNoBreak">不含换行 0</span>
+            <span class="pill accent" id="statEta">预计 0 秒</span>
+          </div>
+        </div>
+        <textarea
+          id="textInput"
+          class="editor-area"
+          placeholder="把要输入的文章粘贴或写在这里……&#10;&#10;点击右下角「开始模拟打字」后，在倒计时内用鼠标点一下目标网页的输入框即可自动逐字录入。"
+          spellcheck="false"
+        ></textarea>
+      </section>
+
+      <!-- 底部参数与执行卡片 -->
+      <section class="card control-card">
+        <div class="control-grid">
+          <div class="param-group" id="paramGroup">
+            <label class="param" id="paramDelay">
+              <span>倒计时(秒)</span>
+              <input type="number" id="delaySec" min="1" max="30" step="1" value="3" />
+            </label>
+            <label class="param" id="paramInterval">
+              <span>每字间隔(ms)</span>
+              <input type="number" id="intervalMs" min="0" max="500" step="5" value="28" />
+            </label>
+            <label class="toggle-chip" id="chipJitter">
+              <input type="checkbox" id="chkJitter" checked />
+              <span>随机微抖动</span>
+            </label>
+            <label class="toggle-chip" id="chipPunct">
+              <input type="checkbox" id="chkPunct" checked />
+              <span>标点微停顿</span>
+            </label>
+          </div>
+
+          <div class="action-row">
+            <div class="progress-wrap">
+              <div class="progress-meta">
+                <span id="statusText">就绪 · 点击开始后请在倒计时内点选目标输入框</span>
+                <span class="progress-pct" id="progressPct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+
+            <div class="action-buttons">
+              <button class="button danger" id="btnStop" disabled>停止 (Esc)</button>
+              <button class="button resume" id="btnResume" hidden title="从上次按 Esc 暂停的位置接着录入">
+                <svg viewBox="0 0 24 24"><polygon points="6 4 16 12 6 20 6 4" fill="currentColor" stroke="none"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="2.2"/></svg>
+                <span>继续打字</span>
+              </button>
+              <button class="button primary" id="btnStart">
+                <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></svg>
+                <span id="btnStartLabel">开始模拟打字</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
